@@ -1,0 +1,11 @@
+[project]
+name = "rag-portfolio-chatbot"
+version = "1.0.0"
+description = "Virtual Shailza — a RAG-powered AI twin that answers questions about professional experience, skills, and projects using real portfolio documents."
+requires-python = ">=3.10"
+readme = "README.md"
+license = { text = "MIT" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

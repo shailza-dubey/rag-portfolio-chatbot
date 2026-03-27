@@ -1,0 +1,38 @@
+# Render Blueprint — deploys both API + Streamlit frontend
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  # ── FastAPI Backend ─────────────────────────────────────
+  - type: web
+    name: sia-api
+    runtime: python
+    plan: free          # or "starter" ($7/mo) for always-on
+    buildCommand: |
+      pip install -r requirements.txt &&
+      python -m src.ingestion.ingest
+    startCommand: uvicorn src.api.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.3"
+      - key: ANTHROPIC_API_KEY
+        sync: false       # prompts you to enter on first deploy
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_MODEL
+        value: "claude-haiku-4-5-20251001"
+      - key: OPENAI_EMBEDDING_MODEL
+        value: "text-embedding-3-small"
+    healthCheckPath: /health
+
+  # ── Streamlit Frontend ──────────────────────────────────
+  - type: web
+    name: sia-chat
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run src/frontend/app.py --server.headless true --server.port $PORT --server.address 0.0.0.0
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.3"
+      - key: API_URL
+        sync: false       # set to https://sia-api-xxxx.onrender.com after first deploy
